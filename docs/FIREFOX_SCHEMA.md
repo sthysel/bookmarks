@@ -82,11 +82,11 @@ CREATE TABLE moz_places (
 
 ## Bookmark Types
 
-| Type | Description | Count (typical) |
-|------|-------------|-----------------|
-| `1`  | Bookmark (URL) | ~17,000+ |
-| `2`  | Folder | ~200 |
-| `3`  | Separator | ~2-5 |
+| Type | Description    | Count (typical) |
+|------|----------------|-----------------|
+| `1`  | Bookmark (URL) | ~17,000+        |
+| `2`  | Folder         | ~200            |
+| `3`  | Separator      | ~2-5            |
 
 ## Extracting Bookmarks
 
