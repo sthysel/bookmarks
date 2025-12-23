@@ -20,11 +20,11 @@ def extract_jsonlz4(input_path: Path, output_path: Path):
         print("Or: uv pip install lz4")
         return 1
 
-    with open(input_path, 'rb') as f:
+    with open(input_path, "rb") as f:
         # Mozilla LZ4 format has 8-byte header
         magic = f.read(8)
-        if magic != b'mozLz40\0':
-            print(f"Warning: File doesn't have expected mozLz40 header")
+        if magic != b"mozLz40\0":
+            print("Warning: File doesn't have expected mozLz40 header")
             print(f"Got: {magic!r}")
             print("Trying to decompress anyway...")
 
@@ -37,7 +37,7 @@ def extract_jsonlz4(input_path: Path, output_path: Path):
         print(f"Error decompressing: {e}")
         return 1
 
-    with open(output_path, 'wb') as f:
+    with open(output_path, "wb") as f:
         f.write(decompressed)
 
     print(f"✓ Extracted to: {output_path}")
@@ -70,20 +70,19 @@ def find_firefox_bookmarks():
 def main():
     import argparse
 
-    parser = argparse.ArgumentParser(
-        description="Extract Firefox bookmarks.jsonlz4 to JSON"
+    parser = argparse.ArgumentParser(description="Extract Firefox bookmarks.jsonlz4 to JSON")
+    parser.add_argument(
+        "input",
+        nargs="?",
+        type=Path,
+        help="Path to bookmarks.jsonlz4 (auto-detected if not provided)",
     )
     parser.add_argument(
-        'input',
-        nargs='?',
+        "-o",
+        "--output",
         type=Path,
-        help='Path to bookmarks.jsonlz4 (auto-detected if not provided)'
-    )
-    parser.add_argument(
-        '-o', '--output',
-        type=Path,
-        default=Path('bookmarks.json'),
-        help='Output JSON file (default: bookmarks.json)'
+        default=Path("bookmarks.json"),
+        help="Output JSON file (default: bookmarks.json)",
     )
 
     args = parser.parse_args()
@@ -96,7 +95,9 @@ def main():
         if not input_path:
             print("Error: Could not find Firefox bookmarks automatically")
             print("Please provide the path manually:")
-            print("  extract_firefox_bookmarks.py ~/.mozilla/firefox/PROFILE.default/bookmarks.jsonlz4")
+            print(
+                "  extract_firefox_bookmarks.py ~/.mozilla/firefox/PROFILE.default/bookmarks.jsonlz4"
+            )
             return 1
         print(f"Found: {input_path}")
 
@@ -107,5 +108,5 @@ def main():
     return extract_jsonlz4(input_path, args.output)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main())

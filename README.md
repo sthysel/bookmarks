@@ -17,6 +17,7 @@ Converts Firefox bookmarks to Spacemacs-friendly org-mode format with smart auto
 ### 1. Export Firefox Bookmarks
 
 **Option A: Direct JSON access** (easiest)
+
 ```bash
 # Find your Firefox profile directory
 firefox --ProfileManager  # or go to about:support in Firefox
@@ -26,6 +27,7 @@ cp ~/.mozilla/firefox/*.default*/bookmarks.jsonlz4 bookmarks.json
 ```
 
 **Option B: HTML export then convert**
+
 1. In Firefox: `Ctrl+Shift+O` → `Import and Backup` → `Export Bookmarks to HTML`
 2. Use a tool like `firefox-html-to-json` or the Python script below
 
@@ -62,7 +64,9 @@ emacs ~/bookmarks/bookmarks.org
 ## Organization Methods
 
 ### `--organize-by flat` (default for first import)
+
 All bookmarks in one "Inbox" heading - manually organize later
+
 ```org
 * Inbox
 ** [[url][Title]] :tag1:tag2:
@@ -70,7 +74,9 @@ All bookmarks in one "Inbox" heading - manually organize later
 ```
 
 ### `--organize-by category`
+
 Grouped by Firefox folder structure
+
 ```org
 * Work
 ** [[url][Title]] :work:kubernetes:
@@ -79,7 +85,9 @@ Grouped by Firefox folder structure
 ```
 
 ### `--organize-by tag`
+
 Grouped by primary auto-detected tag
+
 ```org
 * Github
 ** [[url][repo1]] :github:code:
@@ -164,7 +172,9 @@ Set up in `dotspacemacs/user-config`:
 ## Troubleshooting
 
 ### Firefox bookmarks.jsonlz4 is compressed
+
 The file is actually LZ4-compressed. Try:
+
 ```bash
 # Install lz4json if needed
 pip install lz4
@@ -181,17 +191,20 @@ with open('bookmarks.jsonlz4', 'rb') as f:
 ```
 
 ### Import shows 0 bookmarks
+
 - Make sure you're using the JSON export, not HTML
 - Check the JSON structure - Firefox format has nested 'children' arrays
 - Try exporting via Firefox UI: `Ctrl+Shift+O` → `Import and Backup`
 
 ### Tags look wrong
+
 - Edit `BookmarkTagger.PATTERNS` to add your own patterns
 - You can manually add/fix tags in Spacemacs after import with `SPC m :`
 
 ## Future Enhancements
 
 Ideas for extending the script:
+
 - [ ] Dead link checker (HTTP status codes)
 - [ ] Favicon download
 - [ ] Wayback Machine archival

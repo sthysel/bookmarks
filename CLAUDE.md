@@ -9,6 +9,7 @@ Firefox to Org-mode Bookmark Converter - Converts Firefox bookmarks to Spacemacs
 **Tech Stack**: Python 3.10+, managed with `uv` (no virtualenv needed)
 
 **Key Dependencies**:
+
 - `lz4>=4.0.0` - For decompressing Firefox's mozLz40 bookmark format
 
 ## Common Commands
@@ -93,6 +94,7 @@ Org-mode file with properties
 ### Firefox JSON Structure
 
 Firefox bookmarks are stored as a recursive tree:
+
 ```python
 {
   "type": "text/x-moz-place-container",  # Folder
@@ -112,6 +114,7 @@ Parser recursively walks this tree, building `folder_path` list as it descends.
 ### Auto-Tagging System
 
 `BookmarkTagger.PATTERNS` is a dict mapping regex patterns to tag lists:
+
 ```python
 PATTERNS = {
     r'github\.com': ['github', 'code'],
@@ -125,6 +128,7 @@ Additional domain-based tag extracted from netloc (e.g., "kubernetes" from kuber
 ### Org-mode Output Format
 
 Each bookmark becomes:
+
 ```org
 * [[URL][Title]] :tag1:tag2:tag3:
 :PROPERTIES:
@@ -141,6 +145,7 @@ Optional notes
 ### Adding New Auto-Tag Patterns
 
 Edit `BookmarkTagger.PATTERNS` in `src/firefox_bookmark_converter/converter.py`:
+
 ```python
 PATTERNS = {
     r'your-company\.com': ['work', 'internal'],
@@ -160,6 +165,7 @@ Currently uses simple URL set in `FirefoxBookmarkParser.seen_urls`. For fuzzy ma
 ### Using as a Library
 
 The package can be imported and used programmatically:
+
 ```python
 from firefox_bookmark_converter import (
     find_firefox_bookmarks,
@@ -184,6 +190,7 @@ generator.generate(Path("output.org"), organize_by="category")
 ## File Locations
 
 Firefox bookmark locations by platform:
+
 - **Linux**: `~/.mozilla/firefox/PROFILE.default*/bookmarks.jsonlz4`
 - **macOS**: `~/Library/Application Support/Firefox/Profiles/PROFILE.default*/bookmarks.jsonlz4`
 

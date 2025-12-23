@@ -14,22 +14,23 @@ import click
 
 @click.command()
 @click.argument(
-    'input',
+    "input",
     type=click.Path(path_type=Path),
     required=False,
 )
 @click.option(
-    '-o', '--output',
+    "-o",
+    "--output",
     type=click.Path(path_type=Path),
-    default='bookmarks.org',
-    help='Output org-mode file',
+    default="bookmarks.org",
+    help="Output org-mode file",
     show_default=True,
 )
 @click.option(
-    '--organize-by',
-    type=click.Choice(['flat', 'category', 'tag'], case_sensitive=False),
-    default='category',
-    help='Organization method',
+    "--organize-by",
+    type=click.Choice(["flat", "category", "tag"], case_sensitive=False),
+    default="category",
+    help="Organization method",
     show_default=True,
 )
 def main(input, output, organize_by):
@@ -45,11 +46,14 @@ def main(input, output, organize_by):
     if not input_path:
         click.echo("🔍 Auto-detecting Firefox bookmarks...")
         from firefox_bookmark_converter.extractor import find_firefox_bookmarks
+
         input_path = find_firefox_bookmarks()
         if not input_path:
             click.echo("❌ Could not find Firefox bookmarks automatically", err=True)
             click.echo("\nPlease provide the path manually:", err=True)
-            click.echo("  bookmark-convert ~/.mozilla/firefox/PROFILE.default/bookmarks.jsonlz4", err=True)
+            click.echo(
+                "  bookmark-convert ~/.mozilla/firefox/PROFILE.default/bookmarks.jsonlz4", err=True
+            )
             click.echo("\nOr export from Firefox:", err=True)
             click.echo("  1. Open Firefox: Ctrl+Shift+O", err=True)
             click.echo("  2. Import and Backup → Export Bookmarks to HTML", err=True)
@@ -65,12 +69,12 @@ def main(input, output, organize_by):
     json_path = input_path
     temp_json = None
 
-    if input_path.suffix == '.jsonlz4' or input_path.name.endswith('.jsonlz4'):
+    if input_path.suffix == ".jsonlz4" or input_path.name.endswith(".jsonlz4"):
         click.echo("📦 Extracting compressed Firefox bookmarks...")
         from firefox_bookmark_converter.extractor import extract_jsonlz4
 
         # Create temp file for JSON
-        temp_json = tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False)
+        temp_json = tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False)
         temp_json.close()
         json_path = Path(temp_json.name)
 
@@ -120,5 +124,5 @@ def main(input, output, organize_by):
             json_path.unlink()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

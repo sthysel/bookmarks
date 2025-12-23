@@ -5,6 +5,7 @@ Complete guide to convert your Firefox bookmarks to Spacemacs org-mode format.
 ## What You're Getting
 
 A Python-based bookmark converter that:
+
 - ✅ Automatically extracts Firefox's compressed bookmark format
 - ✅ Smart auto-tagging based on 50+ URL patterns (GitHub, Stack Overflow, Kubernetes docs, etc.)
 - ✅ Preserves your Firefox folder structure
@@ -42,11 +43,13 @@ uv run bookmark-convert --help
 ### 2. Convert Your Bookmarks
 
 **Easiest method** (auto-detect Firefox bookmarks):
+
 ```bash
 uv run bookmark-convert -o ~/bookmarks/bookmarks.org --organize-by flat
 ```
 
 This will:
+
 - Find your Firefox profile automatically
 - Extract compressed bookmarks
 - Convert to org-mode
@@ -54,6 +57,7 @@ This will:
 - Use "flat" organization (all in Inbox for you to sort)
 
 **Manual method** (if auto-detect fails):
+
 ```bash
 # Find your Firefox profile
 ls ~/.mozilla/firefox/
@@ -94,6 +98,7 @@ uv run bookmark-convert --organize-by flat
 ```
 
 All bookmarks go into "Inbox" heading. Then in Spacemacs:
+
 1. Open bookmarks: `SPC f f ~/bookmarks/bookmarks.org`
 2. Navigate to a bookmark
 3. Add tags: `SPC m :`
@@ -101,6 +106,7 @@ All bookmarks go into "Inbox" heading. Then in Spacemacs:
 5. Repeat for important bookmarks
 
 Benefits:
+
 - Full control over organization
 - Learn your tagging system
 - Process incrementally
@@ -112,6 +118,7 @@ uv run bookmark-convert --organize-by category
 ```
 
 Creates headings based on Firefox folder structure:
+
 ```org
 * Work
 * Personal
@@ -134,11 +141,11 @@ Add to `~/.spacemacs` in `dotspacemacs/user-config`:
 ```elisp
 (defun dotspacemacs/user-config ()
   ;; ... existing config ...
-  
+
   ;; org-protocol for browser capture
   (require 'org-protocol)
   (server-start)
-  
+
   ;; Bookmark capture template
   (setq org-capture-templates
         '(("b" "Bookmark" entry
@@ -150,11 +157,11 @@ Add to `~/.spacemacs` in `dotspacemacs/user-config`:
 
 %?%i"
            :immediate-finish t)))
-  
+
   ;; Quick access to bookmarks
-  (spacemacs/set-leader-keys "ab" 
+  (spacemacs/set-leader-keys "ab"
     (lambda () (interactive) (find-file "~/bookmarks/bookmarks.org")))
-  
+
   ;; Bookmark-specific agenda view
   (add-to-list 'org-agenda-custom-commands
                '("b" "Bookmarks to review"
@@ -171,10 +178,12 @@ Reload config: `SPC f e R`
 ### Adding New Bookmarks
 
 **Option 1: Browser extension** (after setup)
+
 - Install [org-capture extension](https://github.com/sprig/org-capture-extension)
 - Click extension → Bookmark captured automatically
 
 **Option 2: Manual capture**
+
 - In Spacemacs: `SPC a o c` → select `b` (bookmark)
 - Paste URL and title
 - Add tags with `C-c C-q`
@@ -182,6 +191,7 @@ Reload config: `SPC f e R`
 ### Organizing Bookmarks
 
 Weekly 15-minute review:
+
 ```
 SPC a b          → Open bookmarks
 Navigate to Inbox heading
@@ -189,7 +199,7 @@ For each bookmark:
   SPC m :        → Tag it (work, learning, reference, etc.)
   SPC m w        → Refile to proper category
   SPC m z        → Add note if needed
-  
+
 SPC g s          → Git status (magit)
 s                → Stage changes
 c c              → Commit
@@ -205,7 +215,7 @@ SPC m / t           → Filter by tag
 SPC m s             → Org sparse tree
 SPC a o m           → Org tags match
   Type: work+kubernetes+docs
-  
+
 SPC s s             → swiper search (in buffer)
 ```
 
@@ -249,6 +259,7 @@ Re-run converter to apply new patterns.
 ## Troubleshooting
 
 ### "No bookmarks found"
+
 ```bash
 # Check Firefox bookmark location
 ls ~/.mozilla/firefox/*/bookmarks.jsonlz4
@@ -258,16 +269,19 @@ uv run bookmark-convert ~/.mozilla/firefox/xxx.default/bookmarks.jsonlz4
 ```
 
 ### "lz4 module not found"
+
 ```bash
 # Already in pyproject.toml, but if needed:
 uv pip install lz4
 ```
 
 ### Tags look wrong
+
 - Edit `BookmarkTagger.PATTERNS` in the script
 - Or manually fix in Spacemacs with `SPC m :`
 
 ### Spacemacs org-capture not working
+
 ```bash
 # Check server is running
 emacs --eval "(server-start)"
@@ -290,6 +304,7 @@ Install org-capture browser extension:
 **Firefox**: [org-capture extension](https://addons.mozilla.org/en-US/firefox/addon/org-capture/)
 
 Configuration:
+
 - Template: `b`
 - Emacs path: Usually auto-detected
 - Test: Click extension → Should create entry in bookmarks.org
@@ -297,11 +312,13 @@ Configuration:
 ## Support
 
 For questions about the converter:
+
 - Check `README.md` for detailed docs
 - Examine example output in generated `bookmarks.org`
 - Run with `--organize-by` different options to find what works
 
 For Spacemacs org-mode questions:
+
 - `, ?` in org-mode buffer shows all keybindings
 - `SPC h d k` describes any keybinding
 - [Spacemacs org layer docs](https://develop.spacemacs.org/layers/+emacs/org/README.html)
