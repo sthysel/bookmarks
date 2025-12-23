@@ -1,16 +1,17 @@
-# Getting Started - Firefox to Org-mode Bookmarks
+# Getting Started - Firefox Bookmark Management Tool
 
-Complete guide to convert your Firefox bookmarks to Spacemacs org-mode format.
+Complete guide to convert, deduplicate, and organize your Firefox bookmarks with AI-powered tagging.
 
 ## What You're Getting
 
-A Python-based bookmark converter that:
+A comprehensive bookmark management tool that:
 
-- ✅ Automatically extracts Firefox's compressed bookmark format
+- ✅ Automatically extracts Firefox's SQLite database and compressed formats
 - ✅ Smart auto-tagging based on 50+ URL patterns (GitHub, Stack Overflow, Kubernetes docs, etc.)
+- ✅ Deduplicates bookmarks with intelligent URL normalization
+- ✅ AI-powered organization with local LLMs (Ollama)
 - ✅ Preserves your Firefox folder structure
 - ✅ Generates clean Spacemacs-compatible org-mode files
-- ✅ Handles duplicates automatically
 - ✅ Multiple organization strategies
 
 ## Files Included
@@ -37,7 +38,7 @@ cd ~/firefox-bookmark-converter
 # Copy the files from your downloads here
 
 # Test it works
-uv run bookmark-convert --help
+uv run bookmarks --help
 ```
 
 ### 2. Convert Your Bookmarks
@@ -45,13 +46,13 @@ uv run bookmark-convert --help
 **Easiest method** (auto-detect Firefox bookmarks):
 
 ```bash
-uv run bookmark-convert -o ~/bookmarks/bookmarks.org --organize-by flat
+uv run bookmarks convert -o ~/bookmarks/bookmarks.org --organize-by flat
 ```
 
 This will:
 
 - Find your Firefox profile automatically
-- Extract compressed bookmarks
+- Extract bookmarks from SQLite database (current bookmarks)
 - Convert to org-mode
 - Save to `~/bookmarks/bookmarks.org`
 - Use "flat" organization (all in Inbox for you to sort)
@@ -62,9 +63,9 @@ This will:
 # Find your Firefox profile
 ls ~/.mozilla/firefox/
 
-# Convert specific profile
-uv run bookmark-convert \
-    ~/.mozilla/firefox/abc123.default-release/bookmarks.jsonlz4 \
+# Convert specific database
+uv run bookmarks convert \
+    ~/.mozilla/firefox/abc123.default-release/places.sqlite \
     -o ~/bookmarks/bookmarks.org
 ```
 
@@ -94,7 +95,7 @@ git commit -m "Initial bookmark import from Firefox"
 ### Strategy 1: Flat Import → Manual Organization (Recommended First Time)
 
 ```bash
-uv run bookmark-convert --organize-by flat
+uv run bookmarks convert --organize-by flat
 ```
 
 All bookmarks go into "Inbox" heading. Then in Spacemacs:
@@ -114,7 +115,7 @@ Benefits:
 ### Strategy 2: Auto-Categorize by Firefox Folders
 
 ```bash
-uv run bookmark-convert --organize-by category
+uv run bookmarks convert --organize-by category
 ```
 
 Creates headings based on Firefox folder structure:
@@ -129,10 +130,41 @@ Creates headings based on Firefox folder structure:
 ### Strategy 3: Group by Auto-Detected Tags
 
 ```bash
-uv run bookmark-convert --organize-by tag
+uv run bookmarks convert --organize-by tag
 ```
 
 Groups by primary tag (GitHub, docs, kubernetes, etc.)
+
+### Strategy 4: Deduplicate After Import
+
+After converting, clean up duplicates:
+
+```bash
+# See what would be removed (dry run)
+bookmarks deduplicate ~/bookmarks/bookmarks.org --dry-run
+
+# Actually deduplicate
+bookmarks deduplicate ~/bookmarks/bookmarks.org -o ~/bookmarks/cleaned.org
+
+# Find similar titles too (slower)
+bookmarks deduplicate ~/bookmarks/bookmarks.org --similar-titles
+```
+
+### Strategy 5: AI-Powered Organization
+
+Use local LLMs to suggest better tags:
+
+```bash
+# Install Ollama first: https://ollama.com
+# Pull a model: ollama pull llama3.2:3b
+
+# Suggest tags for first 20 bookmarks
+bookmarks organize ~/bookmarks/bookmarks.org --limit 20 -o suggestions.json
+
+# Review suggestions.json and apply manually
+```
+
+See [docs/LLM_ORGANIZATION.md](docs/LLM_ORGANIZATION.md) for detailed guide.
 
 ## Spacemacs Configuration
 
@@ -261,11 +293,11 @@ Re-run converter to apply new patterns.
 ### "No bookmarks found"
 
 ```bash
-# Check Firefox bookmark location
-ls ~/.mozilla/firefox/*/bookmarks.jsonlz4
+# Check Firefox profile location
+ls ~/.mozilla/firefox/*/places.sqlite
 
 # Try manual path
-uv run bookmark-convert ~/.mozilla/firefox/xxx.default/bookmarks.jsonlz4
+uv run bookmarks convert ~/.mozilla/firefox/xxx.default-release/places.sqlite
 ```
 
 ### "lz4 module not found"
@@ -325,4 +357,4 @@ For Spacemacs org-mode questions:
 
 ---
 
-**You're all set!** Run `uv run convert_all.py` and start organizing those bookmarks.
+**You're all set!** Run `uv run bookmarks convert` to convert, `bookmarks deduplicate` to clean up, and `bookmarks organize` for AI-powered tagging.

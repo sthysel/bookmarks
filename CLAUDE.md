@@ -4,39 +4,84 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Firefox to Org-mode Bookmark Converter - Converts Firefox bookmarks to Spacemacs-friendly org-mode format with smart auto-tagging.
+Firefox Bookmark Management Tool - Complete bookmark management solution: convert, deduplicate, and organize your Firefox bookmarks with AI-powered tagging.
 
-**Tech Stack**: Python 3.10+, managed with `uv` (no virtualenv needed)
+**Tech Stack**: Python 3.10+, managed with `uv` (no virtualenv needed), click for CLI
 
 **Key Dependencies**:
 
 - `lz4>=4.0.0` - For decompressing Firefox's mozLz40 bookmark format
+- `click>=8.0.0` - For multi-command CLI interface
 
 ## Common Commands
 
-### Running the Converter
+### All Commands (Multi-Command CLI)
+
+The tool provides three main commands via a unified `bookmarks` CLI:
 
 ```bash
-# All-in-one converter (recommended) - auto-detects Firefox bookmarks
-uv run bookmark-convert -o ~/bookmarks/bookmarks.org --organize-by flat
+# View all available commands
+bookmarks --help
 
-# Convert specific file
-uv run bookmark-convert ~/.mozilla/firefox/xxx.default/bookmarks.jsonlz4 -o output.org
+# Get help for specific command
+bookmarks convert --help
+bookmarks deduplicate --help
+bookmarks organize --help
+```
+
+### Convert Command
+
+```bash
+# Auto-detect and convert Firefox bookmarks
+uv run bookmarks convert -o ~/bookmarks/bookmarks.org --organize-by flat
+
+# Convert specific SQLite database (current bookmarks)
+uv run bookmarks convert ~/.mozilla/firefox/xxx.default-release/places.sqlite -o output.org
+
+# Convert backup file
+uv run bookmarks convert ~/.mozilla/firefox/xxx.default/bookmarkbackups/bookmarks-*.jsonlz4
 
 # Organize by category or tags
-uv run bookmark-convert --organize-by category -o bookmarks.org
-uv run bookmark-convert --organize-by tag -o bookmarks.org
+uv run bookmarks convert --organize-by category -o bookmarks.org
+uv run bookmarks convert --organize-by tag -o bookmarks.org
+```
+
+### Deduplicate Command
+
+```bash
+# Dry run to see what would be removed
+bookmarks deduplicate ~/bookmarks.org --dry-run
+
+# Actually deduplicate
+bookmarks deduplicate ~/bookmarks.org -o ~/bookmarks/cleaned.org
+
+# Find similar titles (slower)
+bookmarks deduplicate ~/bookmarks.org --similar-titles --similarity-threshold 0.9
+```
+
+### Organize Command (Requires Ollama)
+
+```bash
+# Suggest tags using local LLM
+bookmarks organize ~/bookmarks.org --task suggest-tags --limit 10
+
+# Suggest categories
+bookmarks organize ~/bookmarks.org --task suggest-categories -m mistral:7b
+
+# Generate summaries
+bookmarks organize ~/bookmarks.org --task summarize -o tags.json
 ```
 
 ### Installation Options
 
 ```bash
 # Run directly with uv (no installation needed)
-uv run bookmark-convert
+uv run bookmarks convert
 
 # Install as global tool
 uv tool install .
-bookmark-convert --organize-by flat -o ~/bookmarks/bookmarks.org
+bookmarks convert --organize-by flat -o ~/bookmarks/bookmarks.org
+bookmarks deduplicate ~/bookmarks.org
 ```
 
 ### Organization Methods
@@ -52,18 +97,21 @@ bookmark-convert --organize-by flat -o ~/bookmarks/bookmarks.org
 ```
 src/firefox_bookmark_converter/
 ├── __init__.py      # Package metadata and public API exports
-├── cli.py           # Main entry point (bookmark-convert command)
+├── cli.py           # Main CLI entry point (click.Group with subcommands)
 ├── converter.py     # Core conversion logic
-└── extractor.py     # Firefox format handler
+├── extractor.py     # Firefox format handler (SQLite + JSONLZ4)
+├── deduplicate.py   # Bookmark deduplication logic
+└── organize.py      # LLM-powered organization
 ```
 
-### Three-Module Design
+### Module Design
 
 1. **`extractor.py`** - Firefox format handler
-   - Decompresses Firefox's proprietary mozLz40 format (LZ4 with 8-byte header)
+   - Extracts from Firefox's SQLite database (`places.sqlite`) - RECOMMENDED
+   - Decompresses Firefox's mozLz40 format (LZ4 with 8-byte header) for backups
    - Auto-detects bookmark location on Linux (`~/.mozilla/firefox/`) and macOS
-   - Functions: `extract_jsonlz4()`, `find_firefox_bookmarks()`
-   - Can be imported: `from firefox_bookmark_converter.extractor import find_firefox_bookmarks`
+   - Functions: `extract_from_places_sqlite()`, `extract_jsonlz4()`, `find_firefox_bookmarks()`
+   - Import: `from firefox_bookmark_converter.extractor import find_firefox_bookmarks`
 
 2. **`converter.py`** - Core conversion logic
    - **`Bookmark` dataclass**: Represents a single bookmark with URL, title, tags, category, folder path
@@ -72,12 +120,28 @@ src/firefox_bookmark_converter/
    - **`OrgFileGenerator`**: Writes org-mode format with properties drawer, tags, categories
    - Import: `from firefox_bookmark_converter.converter import FirefoxBookmarkParser, OrgFileGenerator`
 
-3. **`cli.py`** - Orchestrator script (main entry point)
-   - Auto-detects Firefox bookmarks if no input provided
-   - Handles both `.jsonlz4` (compressed) and `.json` formats
-   - Uses temp files for decompression, cleans up automatically
-   - Provides user-friendly output with emojis and next steps
-   - Entry point: `firefox_bookmark_converter.cli:main`
+3. **`deduplicate.py`** - Deduplication logic
+   - **`Bookmark` class**: Org-mode bookmark representation with URL normalization
+   - **URL normalization**: Removes protocol, www, trailing slashes, query params, fragments
+   - **Fuzzy title matching**: Uses `SequenceMatcher` for similar title detection
+   - **Smart selection**: Keeps "best" bookmark based on tags, title length, properties
+   - Command: `@click.command("deduplicate")` with function `deduplicate_command()`
+
+4. **`organize.py`** - LLM-powered organization
+   - **Ollama integration**: Calls local LLM via subprocess
+   - **Tasks**: suggest-tags, suggest-categories, summarize, all
+   - **Output**: JSON file with suggestions for manual review
+   - **Models**: Supports any Ollama model (llama3.2:3b, mistral:7b, etc.)
+   - Command: `@click.command("organize")` with function `organize_command()`
+
+5. **`cli.py`** - Multi-command CLI (main entry point)
+   - **Click Group pattern**: `@click.group()` with three subcommands
+   - **Subcommands**:
+     - `convert`: Firefox to org-mode conversion
+     - `deduplicate`: Remove duplicate bookmarks
+     - `organize`: AI-powered tagging (requires Ollama)
+   - Entry point: `firefox_bookmark_converter.cli:cli`
+   - Registers commands: `cli.add_command(deduplicate_command)`, `cli.add_command(organize_command)`
 
 ### Data Flow
 

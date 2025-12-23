@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
-All-in-one Firefox to Org-mode converter
+Firefox Bookmark Management Tool
 
-Handles both extraction from Firefox's compressed format
-and conversion to org-mode in a single command.
+Unified CLI for managing Firefox bookmarks in org-mode format.
 """
 
 import tempfile
@@ -11,8 +10,24 @@ from pathlib import Path
 
 import click
 
+# Import subcommands
+from firefox_bookmark_converter.deduplicate import deduplicate_command
+from firefox_bookmark_converter.organize import organize_command
 
-@click.command()
+
+@click.group()
+def cli():
+    """Firefox Bookmark Management Tool
+
+    Manage your Firefox bookmarks with ease:
+    - Convert from Firefox to org-mode format
+    - Deduplicate existing bookmarks
+    - Organize with AI-powered tagging
+    """
+    pass
+
+
+@cli.command("convert")
 @click.argument(
     "input",
     type=click.Path(path_type=Path),
@@ -33,7 +48,7 @@ import click
     help="Organization method",
     show_default=True,
 )
-def main(input, output, organize_by):
+def convert(input, output, organize_by):
     """Convert Firefox bookmarks to org-mode format.
 
     INPUT is the Firefox bookmarks file (.jsonlz4 or .json).
@@ -65,11 +80,27 @@ def main(input, output, organize_by):
         click.echo(f"❌ Error: Input file not found: {input_path}", err=True)
         raise click.Abort()
 
-    # Check if we need to decompress
+    # Check if we need to extract/decompress
     json_path = input_path
     temp_json = None
 
-    if input_path.suffix == ".jsonlz4" or input_path.name.endswith(".jsonlz4"):
+    # Handle SQLite database (places.sqlite)
+    if input_path.suffix == ".sqlite" or input_path.name == "places.sqlite":
+        click.echo("📦 Extracting bookmarks from Firefox database...")
+        from firefox_bookmark_converter.extractor import extract_from_places_sqlite
+
+        # Create temp file for JSON
+        temp_json = tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False)
+        temp_json.close()
+        json_path = Path(temp_json.name)
+
+        result = extract_from_places_sqlite(input_path, json_path)
+        if result != 0:
+            json_path.unlink()
+            raise click.Abort()
+
+    # Handle compressed JSONLZ4 format
+    elif input_path.suffix == ".jsonlz4" or input_path.name.endswith(".jsonlz4"):
         click.echo("📦 Extracting compressed Firefox bookmarks...")
         from firefox_bookmark_converter.extractor import extract_jsonlz4
 
@@ -124,5 +155,10 @@ def main(input, output, organize_by):
             json_path.unlink()
 
 
+# Register other subcommands
+cli.add_command(deduplicate_command)
+cli.add_command(organize_command)
+
+
 if __name__ == "__main__":
-    main()
+    cli()

@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.scripts]
-bookmark-convert = "firefox_bookmark_converter.cli:main"
+bookmarks = "firefox_bookmark_converter.cli:cli"
 
 [build-system]
 requires = ["hatchling"]
