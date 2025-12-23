@@ -1,0 +1,23 @@
+[project]
+name = "firefox-bookmark-converter"
+version = "0.1.0"
+description = "Convert Firefox bookmarks to Spacemacs org-mode format"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "lz4>=4.0.0",
+    "click>=8.0.0",
+]
+
+[project.scripts]
+bookmark-convert = "firefox_bookmark_converter.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatchling.build.targets.wheel]
+packages = ["src/firefox_bookmark_converter"]
+
+[tool.uv]
+dev-dependencies = []
